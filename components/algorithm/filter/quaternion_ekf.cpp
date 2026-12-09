@@ -230,7 +230,8 @@ void QuaternionEkf::update(float gx, float gy, float gz, float ax, float ay, flo
     // 四元数反解欧拉角
     arm_atan2_f32(2.0f * (ins_.q[0] * ins_.q[1] + ins_.q[2] * ins_.q[3]),
                   2.0f * (ins_.q[0] * ins_.q[0] + ins_.q[3] * ins_.q[3]) - 1.0f, &ins_.angle[0]);
-    ins_.angle[1] = std::asin(-2.0f * (ins_.q[1] * ins_.q[3] - ins_.q[0] * ins_.q[2]));
+    ins_.angle[1] =
+        std::asin(std::clamp(-1.0f, 1.0f, -2.0f * (ins_.q[1] * ins_.q[3] - ins_.q[0] * ins_.q[2])));
     arm_atan2_f32(2.0f * (ins_.q[0] * ins_.q[3] + ins_.q[1] * ins_.q[2]),
                   2.0f * (ins_.q[0] * ins_.q[0] + ins_.q[1] * ins_.q[1]) - 1.0f, &ins_.angle[2]);
 }
@@ -382,7 +383,8 @@ void QuaternionEkf::update_xhat(KalmanFilter_t *kf)
     // 计算预测值和各个轴的方向余弦
     for (int i = 0; i < 3; i++)
     {
-        ins_.orientation_arccosine[i] = std::acos(std::abs(kf->temp_vector_data[i]));
+        ins_.orientation_arccosine[i] =
+            std::acos(std::min(1.0f, std::abs(kf->temp_vector_data[i])));
     }
 
     // 计算残差z(k) - h(xhat'(k))
